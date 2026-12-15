@@ -1,0 +1,79 @@
+openapi: 3.0.3
+info:
+  title: Order Management API
+  version: 1.0.0
+  description: Illustrative contract for creating and retrieving customer orders.
+servers:
+  - url: https://api.example.test/v1
+paths:
+  /orders:
+    post:
+      summary: Create an order
+      operationId: createOrder
+      responses:
+        '202':
+          description: Order accepted for processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderAccepted'
+        '400':
+          description: Invalid request
+        '409':
+          description: Idempotency key conflict
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrder'
+    get:
+      summary: List orders for a customer
+      operationId: listOrders
+      parameters:
+        - name: customerId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Orders returned
+  /orders/{orderId}:
+    get:
+      summary: Get order details
+      operationId: getOrder
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Order details
+        '404':
+          description: Order not found
+components:
+  schemas:
+    CreateOrder:
+      type: object
+      required: [customerId, channel, currency, items]
+      properties:
+        customerId: { type: string }
+        channel: { type: string, enum: [web, store] }
+        currency: { type: string, example: INR }
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [sku, quantity, unitPrice]
+            properties:
+              sku: { type: string }
+              quantity: { type: integer, minimum: 1 }
+              unitPrice: { type: number, minimum: 0 }
+    OrderAccepted:
+      type: object
+      properties:
+        orderId: { type: string, format: uuid }
+        status: { type: string, example: ACCEPTED }
+        correlationId: { type: string }
