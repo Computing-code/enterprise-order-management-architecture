@@ -1,0 +1,36 @@
+@startuml
+title Enterprise Order Management - Context and Containers
+left to right direction
+actor Customer
+actor "Store Associate" as Store
+rectangle "Commerce Channels" {
+  [Web Storefront] as Web
+  [Store POS] as POS
+}
+rectangle "Order Platform" {
+  [API Gateway] as Gateway
+  [Order Service] as Order
+  [Inventory Service] as Inventory
+  [Payment Adapter] as Payment
+  queue "Order Events" as Events
+  [Fulfilment Orchestrator] as Fulfil
+}
+database "Order DB" as DB
+cloud "Payment Provider" as PSP
+cloud "Warehouse / ERP" as ERP
+cloud "Notification Provider" as Notify
+Customer --> Web
+Store --> POS
+Web --> Gateway
+POS --> Gateway
+Gateway --> Order
+Order --> DB
+Order --> Inventory
+Inventory --> ERP
+Order --> Payment
+Payment --> PSP
+Order --> Events
+Events --> Fulfil
+Fulfil --> ERP
+Events --> Notify
+@enduml
