@@ -1,21 +1,55 @@
-# Enterprise Order Management Architecture
+# Enterprise Order Management System
 
-A solution-architecture portfolio case study for a multi-channel retailer. It documents a conceptual order-management platform from customer checkout through payment, inventory reservation, fulfilment and customer notifications.
+A runnable portfolio full-stack application built with **React + Java 21 + Spring Boot + Spring Data JPA**. It demonstrates product catalogue, customer registration, order creation, inventory deduction, and order status updates.
 
-> This is a reference design, not a deployed production system. All workloads and data are illustrative.
+> Educational portfolio demo using synthetic data and local H2 by default. Payment is represented as PENDING; there is no real payment integration, authentication, or production deployment.
 
-## Business goals
-- Provide a consistent order lifecycle across web and store channels.
-- Avoid overselling through inventory reservation.
-- Isolate payment and fulfilment integrations.
-- Support retries, traceability and operational monitoring.
+## Prerequisites
+- Java 21 and Maven 3.9+
+- Node.js 20+
 
-## Architecture pack
-- `architecture/context-and-container.puml`: PlantUML context/container view.
-- `api/openapi.yaml`: illustrative order API contract.
-- `database/order-schema.sql`: relational core schema.
-- `docs/ADRs.md`: key architecture decisions.
-- `docs/non-functional-requirements.md`: quality attributes and measurable targets.
+## Start backend
+From repository root:
+```bash
+mvn spring-boot:run
+```
+API: http://localhost:8080/api  
+H2 console: http://localhost:8080/h2-console (JDBC URL: `jdbc:h2:mem:ordersdb`, user `sa`, blank password).
 
-## Suggested review
-Open the PlantUML file with a PlantUML renderer. Review the ADRs alongside the API and schema to understand the trade-offs. No cloud deployment is implied.
+Optional MySQL configuration: create a database, then set `DB_URL`, `DB_USER`, and `DB_PASSWORD` environment variables before running Maven. Example URL: `jdbc:mysql://localhost:3306/orders`.
+
+## Start frontend
+In a second terminal:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open http://localhost:5173.
+
+## First-use workflow
+1. Open the Customers tab and register a customer.
+2. Open Products and add a product with a unique SKU and available stock.
+3. Return to Orders and place an order.
+4. The backend validates stock and deducts inventory transactionally.
+5. Change order status to PROCESSING, SHIPPED, DELIVERED, or CANCELLED. Cancellation restores the reserved quantities.
+
+## API
+- `GET/POST /api/products`; `PUT/DELETE /api/products/{id}`
+- `GET/POST /api/customers`
+- `GET/POST /api/orders`; `GET /api/orders/{id}`
+- `PATCH /api/orders/{id}/status` with `{"status":"SHIPPED"}`
+
+Create order body:
+```json
+{"customerId":1,"items":[{"productId":1,"quantity":2}]}
+```
+
+## Structure
+- `src/main/java`: Spring Boot controllers, domain entities, repositories and service layer
+- `src/main/resources/application.properties`: H2 default configuration; environment-based DB settings
+- `frontend/`: React + Vite single-page app
+- `architecture/`, `api/`, `database/`, `docs/`: architecture artefacts and design rationale
+
+## Known limitations
+This is a deliberately compact monolithic reference implementation. Before production use, add authentication/authorization, DTO response models, pagination, optimistic locking for stock, idempotency, payment provider integration, event-driven fulfilment, Flyway migrations, observability, CI, security hardening and integration tests. The sample is not production-ready.
